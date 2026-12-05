@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embedded Organizational Chart | SDO San Pedro City</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="embed-mode">
+  <main class="embed-shell">
+    <div class="embed-heading">
+      <div>
+        <p class="eyebrow">Schools Division Office of San Pedro City</p>
+        <h1 id="viewTitle">Organizational Chart</h1>
+        <p id="resultSummary" class="muted"></p>
+      </div>
+      <a class="embed-brand" href="index.html" target="_blank" rel="noopener">Open full chart ↗</a>
+    </div>
+    <div class="embed-filters">
+      <label class="field"><span>Division</span><select id="divisionFilter"><option value="">All divisions</option></select></label>
+      <label class="field"><span>Office / Unit</span><select id="officeFilter"><option value="">All offices</option></select></label>
+      <label class="field"><span>Search personnel</span><input id="searchInput" type="search" placeholder="Search name or position…"></label>
+    </div>
+    <div class="chart-viewport embed-viewport" id="chartViewport">
+      <div class="chart-canvas" id="chartCanvas"><div id="chartRoot" class="chart-root"></div></div>
+    </div>
+    <p class="chart-hint">Scroll to explore the organizational chart.</p>
+  </main>
+  <dialog id="personDialog" class="person-dialog">
+    <button class="dialog-close" id="dialogClose" type="button" aria-label="Close">×</button>
+    <div id="personDetails"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>window.ORG_CHART_EMBED = true;</script>
+  <script src="data/org-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

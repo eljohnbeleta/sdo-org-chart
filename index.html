@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive Organizational Chart of the Schools Division Office of San Pedro City.">
+  <title>SDO San Pedro City | Organizational Chart</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="masthead">
+      <div class="brand-mark"><span class="brand-icon">SDO</span></div>
+      <div class="brand-copy">
+        <p class="eyebrow">Schools Division Office of San Pedro City</p>
+        <h1>Organizational Chart</h1>
+        <p class="subtitle">Interactive directory of offices, units, and personnel</p>
+      </div>
+      <div class="header-actions">
+        <button class="button button-light" id="shareButton" type="button">↗ Share view</button>
+        <button class="button button-outline" id="resetButton" type="button">Reset filters</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="filter-panel" aria-label="Organizational chart filters">
+        <div class="filter-heading">
+          <div>
+            <p class="eyebrow">Explore the structure</p>
+            <h2>Find an office or personnel</h2>
+          </div>
+          <span class="live-indicator"><i></i> Public view</span>
+        </div>
+        <div class="filters">
+          <label class="field">
+            <span>Division</span>
+            <select id="divisionFilter">
+              <option value="">All divisions</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Office / Unit / Section</span>
+            <select id="officeFilter">
+              <option value="">All offices</option>
+            </select>
+          </label>
+          <label class="field search-field">
+            <span>Search personnel</span>
+            <input id="searchInput" type="search" placeholder="Search name or position..." autocomplete="off">
+          </label>
+          <button class="button button-primary filter-clear" id="clearButton" type="button">Clear</button>
+        </div>
+        <div class="quick-filters" id="quickFilters" aria-label="Quick division filters"></div>
+      </section>
+
+      <section class="chart-toolbar">
+        <div>
+          <h2 id="viewTitle">Complete Organizational Chart</h2>
+          <p id="resultSummary" class="muted">Loading organizational structure…</p>
+        </div>
+        <div class="toolbar-actions">
+          <button class="button button-soft" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+          <span id="zoomValue" class="zoom-value">100%</span>
+          <button class="button button-soft" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+          <button class="button button-soft" id="fitButton" type="button">Fit width</button>
+        </div>
+      </section>
+
+      <div class="chart-viewport" id="chartViewport">
+        <div class="chart-canvas" id="chartCanvas">
+          <div id="chartRoot" class="chart-root"></div>
+        </div>
+      </div>
+      <div class="chart-hint"><span>↔</span> Scroll horizontally to view the complete chart. Use zoom controls for a closer look.</div>
+      <footer class="site-footer">
+        <span>Schools Division Office of San Pedro City</span>
+        <span>Interactive Organizational Chart</span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="personDialog" class="person-dialog">
+    <button class="dialog-close" id="dialogClose" type="button" aria-label="Close">×</button>
+    <div id="personDetails"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="data/org-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
