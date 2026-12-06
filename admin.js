@@ -26,11 +26,12 @@
   }
 
   async function loadAllData() {
-    const [d, o, s, p] = await Promise.all([
+    const [d, o, s, p, t] = await Promise.all([
       client.from("divisions").select("*").order("display_order"),
       client.from("offices").select("*").order("display_order"),
       client.from("sections").select("*").order("display_order"),
-      client.from("personnel").select("*").order("display_order")
+      client.from("personnel").select("*").order("display_order"),
+      client.from("themes").select("*").eq("is_active", true).limit(1)
     ]);
     if (d.error || o.error || s.error || p.error) {
       console.error("Supabase load error:", d.error || o.error || s.error || p.error);
@@ -40,6 +41,16 @@
     offices = o.data || [];
     sections = s.data || [];
     personnel = p.data || [];
+
+    if (t?.data?.length) {
+      const th = t.data[0];
+      if ($("themePreset") && th.preset_name) $("themePreset").value = th.preset_name;
+      if ($("themePrimary") && th.primary_color) $("themePrimary").value = th.primary_color;
+      if ($("themeSecondary") && th.secondary_color) $("themeSecondary").value = th.secondary_color;
+      if ($("themeCardBg") && th.card_bg_color) $("themeCardBg").value = th.card_bg_color;
+      if ($("themeLogoUrl")) $("themeLogoUrl").value = th.logo_url || "";
+      if ($("themeBgUrl")) $("themeBgUrl").value = th.bg_image_url || "";
+    }
 
     $("statPersonnel").textContent = personnel.length;
     $("statDivisions").textContent = divisions.length;
