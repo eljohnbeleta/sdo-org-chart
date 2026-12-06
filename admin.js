@@ -58,6 +58,7 @@
 
     populateFilterDropdowns();
     renderTable();
+    renderStructureTables();
   }
 
   function populateFilterDropdowns() {
@@ -326,6 +327,155 @@
     if (f) $("pPhotoUrl").value = f.name;
   });
 
+  let activeStructTab = "divisions";
+
+  function renderStructureTables() {
+    const pubBadge = (v) => v ? '<span class="badge badge-pub">Published</span>' : '<span class="badge badge-draft">Hidden</span>';
+    const divMap = new Map(divisions.map((d) => [d.id, d.short_name]));
+    const offMap = new Map(offices.map((o) => [o.id, o.name]));
+
+    if ($("divisionsTableBody")) {
+      $("divisionsTableBody").innerHTML = divisions.map((d) => `
+        <tr>
+          <td><code>${esc(d.id)}</code></td>
+          <td><strong>${esc(d.short_name)}</strong></td>
+          <td>${esc(d.name)}</td>
+          <td>${d.display_order}</td>
+          <td>${pubBadge(d.is_published)}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-outline" onclick="window._editStruct('divisions','${esc(d.id)}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="window._deleteStruct('divisions','${esc(d.id)}')">Delete</button>
+          </td>
+        </tr>`).join("") || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No divisions.</td></tr>';
+    }
+
+    if ($("officesTableBody")) {
+      $("officesTableBody").innerHTML = offices.map((o) => `
+        <tr>
+          <td><code>${esc(o.id)}</code></td>
+          <td>${esc(divMap.get(o.division_id) || o.division_id)}</td>
+          <td><strong>${esc(o.name)}</strong></td>
+          <td>${o.display_order}</td>
+          <td>${pubBadge(o.is_published)}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-outline" onclick="window._editStruct('offices','${esc(o.id)}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="window._deleteStruct('offices','${esc(o.id)}')">Delete</button>
+          </td>
+        </tr>`).join("") || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No offices.</td></tr>';
+    }
+
+    if ($("sectionsTableBody")) {
+      $("sectionsTableBody").innerHTML = sections.map((s) => `
+        <tr>
+          <td><code>${esc(s.id)}</code></td>
+          <td>${esc(offMap.get(s.office_id) || s.office_id)}</td>
+          <td><strong>${esc(s.name)}</strong></td>
+          <td>${s.display_order}</td>
+          <td>${pubBadge(s.is_published)}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-outline" onclick="window._editStruct('sections','${esc(s.id)}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="window._deleteStruct('sections','${esc(s.id)}')">Delete</button>
+          </td>
+        </tr>`).join("") || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No sub-offices/sections.</td></tr>';
+    }
+  }
+
+  function setStructTab(tab) {
+    activeStructTab = tab;
+    ["divisions", "offices", "sections"].forEach((t) => {
+      $("tab-" + t)?.classList.toggle("hidden", t !== tab);
+    });
+    document.querySelectorAll(".struct-tab").forEach((btn) => {
+      const isAct = btn.dataset.tab === tab;
+      btn.classList.toggle("btn-navy", isAct);
+      btn.classList.toggle("btn-outline", !isAct);
+    });
+    const labels = { divisions: "+ Add Division", offices: "+ Add Office / Unit", sections: "+ Add Sub-Office / Section" };
+    if ($("addStructBtn")) $("addStructBtn").textContent = labels[tab] || "+ Add";
+  }
+
+  function openStructModal(type, item = null) {
+    $("structError").classList.add("hidden");
+    $("sType").value = type;
+    $("sIsEdit").value = item ? "true" : "";
+    $("sId").readOnly = Boolean(item);
+    $("sId").value = item?.id || "";
+    $("sName").value = item?.name || "";
+    $("sOrder").value = item?.display_order ?? 1;
+    $("sPublished").value = item ? String(item.is_published) : "true";
+
+    const titles = { divisions: "Division", offices: "Office / Unit", sections: "Sub-Office / Section" };
+    $("structModalTitle").textContent = `${item ? "Edit" : "Add"} ${titles[type]}`;
+
+    $("sShortNameGroup").classList.toggle("hidden", type !== "divisions");
+    $("sShortName").required = type === "divisions";
+    $("sShortName").value = item?.short_name || "";
+
+    $("sParentGroup").classList.toggle("hidden", type === "divisions");
+    const parentSel = $("sParentId");
+    parentSel.innerHTML = "";
+    if (type === "offices") {
+      $("sParentLabel").textContent = "Functional Division *";
+      divisions.forEach((d) => parentSel.add(new Option(`${d.short_name} — ${d.name}`, d.id)));
+      if (item?.division_id) parentSel.value = item.division_id;
+    } else if (type === "sections") {
+      $("sParentLabel").textContent = "Parent Office / Unit *";
+      offices.forEach((o) => parentSel.add(new Option(`${o.name} (${o.division_id})`, o.id)));
+      if (item?.office_id) parentSel.value = item.office_id;
+    }
+    $("structModal").showModal();
+  }
+
+  window._editStruct = (type, id) => {
+    const list = type === "divisions" ? divisions : type === "offices" ? offices : sections;
+    const item = list.find((x) => x.id === id);
+    if (item) openStructModal(type, item);
+  };
+
+  window._deleteStruct = async (type, id) => {
+    if (!confirm(`Delete ${id}? Any linked items or personnel may be affected.`)) return;
+    const { error } = await client.from(type).delete().eq("id", id);
+    if (error) return alert("Delete failed: " + error.message);
+    await loadAllData();
+  };
+
+  document.querySelectorAll(".struct-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setStructTab(btn.dataset.tab));
+  });
+  $("addStructBtn")?.addEventListener("click", () => openStructModal(activeStructTab, null));
+  $("closeStructModalBtn")?.addEventListener("click", () => $("structModal").close());
+  $("cancelStructModalBtn")?.addEventListener("click", () => $("structModal").close());
+
+  $("structForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("structError").classList.add("hidden");
+    const type = $("sType").value;
+    const isEdit = $("sIsEdit").value === "true";
+    const id = $("sId").value.trim().toUpperCase();
+    const payload = {
+      id,
+      name: $("sName").value.trim(),
+      display_order: parseInt($("sOrder").value, 10) || 1,
+      is_published: $("sPublished").value === "true"
+    };
+    if (type === "divisions") payload.short_name = $("sShortName").value.trim();
+    if (type === "offices") payload.division_id = $("sParentId").value;
+    if (type === "sections") payload.office_id = $("sParentId").value;
+
+    const res = isEdit
+      ? await client.from(type).update(payload).eq("id", id)
+      : await client.from(type).insert(payload);
+
+    if (res.error) {
+      $("structError").textContent = res.error.message;
+      $("structError").classList.remove("hidden");
+      return;
+    }
+    $("structModal").close();
+    await loadAllData();
+  });
+
+  setStructTab("divisions");
   updateEmbedCode();
   checkSession();
 })();
