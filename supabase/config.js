@@ -31,6 +31,12 @@ window.loadOrgChartFromSupabase = async function () {
       client.from("themes").select("*").eq("is_active", true).limit(1)
     ]);
 
+    const resolveUpload = (val) => {
+      if (!val) return "";
+      if (/^(https?:|data:|\/|upload\/)/i.test(val)) return val;
+      return `upload/${val}`;
+    };
+
     if (themeRes?.data?.length) {
       const t = themeRes.data[0];
       const root = document.documentElement.style;
@@ -40,11 +46,13 @@ window.loadOrgChartFromSupabase = async function () {
       if (t.card_bg_color) root.setProperty("--ice", t.card_bg_color);
       if (t.font_family) document.body.style.fontFamily = t.font_family;
       if (t.logo_url) {
-        document.querySelectorAll(".brand-logo, .site-logo, header img").forEach(img => { img.src = t.logo_url; });
+        const logoSrc = resolveUpload(t.logo_url);
+        document.querySelectorAll(".brand-logo, .site-logo, header img").forEach(img => { img.src = logoSrc; });
       }
       if (t.bg_image_url) {
+        const bgSrc = resolveUpload(t.bg_image_url);
         const vp = document.getElementById("chartViewport") || document.body;
-        vp.style.backgroundImage = `url("${t.bg_image_url}")`;
+        vp.style.backgroundImage = `url("${bgSrc}")`;
         vp.style.backgroundSize = "cover";
         vp.style.backgroundPosition = "center";
       }
@@ -90,7 +98,7 @@ window.loadOrgChartFromSupabase = async function () {
       employeeNo: p.employee_no || "",
       name: p.full_name,
       position: p.position,
-      photoUrl: p.photo_url || "",
+      photoUrl: resolveUpload(p.photo_url),
       division: p.division_id,
       office: p.office_id,
       section: p.section_id || "",
