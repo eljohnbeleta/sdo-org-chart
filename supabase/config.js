@@ -47,7 +47,15 @@ window.loadOrgChartFromSupabase = async function () {
       if (t.font_family) document.body.style.fontFamily = t.font_family;
       if (t.logo_url) {
         const logoSrc = resolveUpload(t.logo_url);
-        document.querySelectorAll(".brand-logo, .site-logo, header img").forEach(img => { img.src = logoSrc; });
+        const imgs = document.querySelectorAll(".brand-logo, .site-logo, header img");
+        if (imgs.length) {
+          imgs.forEach(img => { img.src = logoSrc; });
+        } else {
+          const brandMark = document.querySelector(".brand-mark");
+          if (brandMark) {
+            brandMark.innerHTML = `<img src="${logoSrc}" alt="SDO Logo" style="width:44px;height:44px;object-fit:contain;border-radius:8px;" />`;
+          }
+        }
       }
       if (t.bg_image_url) {
         const bgSrc = resolveUpload(t.bg_image_url);
