@@ -15,6 +15,9 @@ create table if not exists public.themes (
 
 alter table public.themes enable row level security;
 
+grant select on public.themes to anon;
+grant select, insert, update, delete on public.themes to authenticated;
+
 drop policy if exists "Public read active theme" on public.themes;
 create policy "Public read active theme"
   on public.themes for select
