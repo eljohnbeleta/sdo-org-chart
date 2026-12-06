@@ -46,7 +46,10 @@ window.ORG_CHART_DATA = {
         { id: "HRD", name: "HRD - Human Resource Development", sections: [] },
         { id: "DRRM", name: "DRRM Section", sections: [] },
         { id: "EDUC-FAC", name: "Education Facilities", sections: [] },
-        { id: "SCHOOL-HEALTH", name: "School Health", sections: [] },
+        { id: "SCHOOL-HEALTH", name: "School Health", sections: [
+          { id: "DENTAL", name: "Dental" },
+          { id: "NURSING", name: "Nursing" }
+        ] },
         { id: "SOC-MOB", name: "Social Mobilization and Networking", sections: [] },
         { id: "PLANNING-RESEARCH", name: "Planning and Research", sections: [] }
       ]

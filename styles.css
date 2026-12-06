@@ -441,6 +441,42 @@ body {
     align-items: stretch
 }
 
+.node-heading.section {
+    background: var(--orange);
+    color: #fff;
+    font-size: 9.5px;
+    min-width: 140px;
+    max-width: 190px;
+    margin: 0 auto 10px
+}
+
+.office-group.has-sections {
+    width: auto;
+    max-width: 100%;
+    padding: 5px 8px 0
+}
+
+.office-group.has-sections > .office-members {
+    max-width: 190px;
+    margin: 0 auto 12px
+}
+
+.section-grid {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid #93a2b1
+}
+
+.section-group {
+    width: 175px;
+    min-width: 175px;
+    position: relative
+}
+
 .person-card {
     width: 100%;
     min-height: 49px;

@@ -132,7 +132,8 @@
   }
   function avatar(person) {
     const initials = person.initials || person.name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
-    if (person.photo) return `<img class="person-photo" src="${escapeHtml(person.photo)}" alt="">`;
+    const src = person.photoUrl || person.photo;
+    if (src) return `<img class="person-photo" src="${escapeHtml(src)}" alt="">`;
     return `<span class="avatar-initials">${escapeHtml(initials)}</span>`;
   }
   function personCard(person) {
@@ -147,8 +148,8 @@
   }
   function renderLeadership(filtered) {
     const leaders = filtered.filter(p => p.office === "LEADERSHIP" || p.reportsTo === null);
-    const assistants = leaders.filter(p => p.id !== "sds");
-    const sds = leaders.find(p => p.id === "sds") || leaders[0];
+    const sds = leaders.find(p => p.reportsTo === null || p.id === "sds") || leaders[0];
+    const assistants = leaders.filter(p => p !== sds);
     if (!sds && !assistants.length) return "";
     return `<section class="leadership">
       <div class="leader-main">${sds ? personCard(sds) : ""}</div>
@@ -167,11 +168,31 @@
     return `<section class="division-column" data-division="${div.id}">
       ${nodeHeader(div.shortName, "division")}
       <div class="division-subtitle">${escapeHtml(div.name)}</div>
-      <div class="office-grid">${officeGroups.map(group => `
+      <div class="office-grid">${officeGroups.map(group => {
+        const hasSections = group.sectionGroups.length > 0 && group.members.some(m => m.section);
+        if (!hasSections) {
+          return `
         <article class="office-group" data-office="${escapeHtml(group.id)}">
           ${nodeHeader(group.name, "office")}
           <div class="office-members">${group.members.map(personCard).join("")}</div>
-        </article>`).join("")}</div>
+        </article>`;
+        }
+        const directMembers = group.members.filter(m => !m.section);
+        const sectionsHtml = group.sectionGroups.map(sec => {
+          const secMembers = group.members.filter(m => m.section === sec.id);
+          if (!secMembers.length) return "";
+          return `<div class="section-group" data-section="${escapeHtml(sec.id)}">
+            ${nodeHeader(sec.name, "section")}
+            <div class="office-members">${secMembers.map(personCard).join("")}</div>
+          </div>`;
+        }).join("");
+        return `
+        <article class="office-group has-sections" data-office="${escapeHtml(group.id)}">
+          ${nodeHeader(group.name, "office")}
+          ${directMembers.length ? `<div class="office-members">${directMembers.map(personCard).join("")}</div>` : ""}
+          <div class="section-grid">${sectionsHtml}</div>
+        </article>`;
+      }).join("")}</div>
     </section>`;
   }
   function renderChart(filtered, filters) {
