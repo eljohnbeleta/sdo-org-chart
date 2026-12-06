@@ -32,6 +32,10 @@
       client.from("sections").select("*").order("display_order"),
       client.from("personnel").select("*").order("display_order")
     ]);
+    if (d.error || o.error || s.error || p.error) {
+      console.error("Supabase load error:", d.error || o.error || s.error || p.error);
+      alert("Error loading data: " + (d.error || o.error || s.error || p.error).message);
+    }
     divisions = d.data || [];
     offices = o.data || [];
     sections = s.data || [];
