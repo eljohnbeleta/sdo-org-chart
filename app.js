@@ -1,6 +1,8 @@
-(() => {
+(async () => {
   "use strict";
-  const data = window.ORG_CHART_DATA;
+  const data = (typeof window.loadOrgChartFromSupabase === "function"
+    ? await window.loadOrgChartFromSupabase()
+    : null) || window.ORG_CHART_DATA;
   const isEmbed = Boolean(window.ORG_CHART_EMBED);
   const $ = (id) => document.getElementById(id);
   const els = {
