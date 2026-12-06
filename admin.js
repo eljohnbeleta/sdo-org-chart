@@ -249,5 +249,56 @@
   $("adminDivFilter").addEventListener("change", () => { populateFilterDropdowns(); renderTable(); });
   $("adminOfficeFilter").addEventListener("change", renderTable);
 
+  const THEME_PRESETS = {
+    default: { primary: "#123D70", secondary: "#E87519", bg: "#FFFFFF", card: "#DCE6EF" },
+    blue: { primary: "#0F3D6E", secondary: "#2563EB", bg: "#FFFFFF", card: "#EFF6FF" },
+    green: { primary: "#14532D", secondary: "#16A34A", bg: "#FFFFFF", card: "#ECFDF5" },
+    dark: { primary: "#0F172A", secondary: "#F97316", bg: "#1E293B", card: "#334155" }
+  };
+
+  function updateEmbedCode() {
+    const base = location.href.replace(/admin\.html.*$/, "embed.html");
+    const q = $("embedFilter")?.value || "";
+    if ($("embedCode")) {
+      $("embedCode").value = `<iframe src="${base}${q}" width="100%" height="850" style="border:0" loading="lazy"></iframe>`;
+    }
+  }
+
+  $("themePreset")?.addEventListener("change", () => {
+    const p = THEME_PRESETS[$("themePreset").value];
+    if (!p) return;
+    $("themePrimary").value = p.primary;
+    $("themeSecondary").value = p.secondary;
+    $("themeCardBg").value = p.card;
+  });
+
+  $("saveThemeBtn")?.addEventListener("click", async () => {
+    const presetKey = $("themePreset").value;
+    const preset = THEME_PRESETS[presetKey] || THEME_PRESETS.default;
+    const { error } = await client.from("themes").upsert({
+      id: "default",
+      preset_name: presetKey,
+      primary_color: $("themePrimary").value,
+      secondary_color: $("themeSecondary").value,
+      bg_color: preset.bg,
+      card_bg_color: $("themeCardBg").value,
+      is_active: true,
+      updated_at: new Date().toISOString()
+    });
+    if (error) return alert("Failed to save theme: " + error.message);
+    alert("Theme saved! Refresh the public chart to see the updated colors.");
+  });
+
+  $("embedFilter")?.addEventListener("change", updateEmbedCode);
+  $("copyEmbedBtn")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("embedCode").value);
+      alert("Embed code copied to clipboard!");
+    } catch {
+      $("embedCode").select();
+    }
+  });
+
+  updateEmbedCode();
   checkSession();
 })();

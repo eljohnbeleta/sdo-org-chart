@@ -147,6 +147,52 @@
         </table>
       </div>
     </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div>
+          <h2 style="margin:0;color:var(--navy);font-size:1.05rem;">Appearance &amp; Embedding</h2>
+          <div style="font-size:0.82rem;color:#64748b;">Customize chart colors or copy iframe embed codes</div>
+        </div>
+        <button id="saveThemeBtn" class="btn btn-primary" type="button">Save Theme</button>
+      </div>
+      <div class="modal-grid" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label for="themePreset">Theme Preset</label>
+          <select id="themePreset">
+            <option value="default">Orange &amp; Blue (Default)</option>
+            <option value="blue">Blue &amp; White</option>
+            <option value="green">Green &amp; White</option>
+            <option value="dark">Dark Mode</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="themePrimary">Primary Color (Headers)</label>
+          <input id="themePrimary" type="color" value="#123D70" style="height:38px;padding:2px;" />
+        </div>
+        <div class="form-group">
+          <label for="themeSecondary">Secondary Color (Divisions)</label>
+          <input id="themeSecondary" type="color" value="#E87519" style="height:38px;padding:2px;" />
+        </div>
+        <div class="form-group">
+          <label for="themeCardBg">Card Background</label>
+          <input id="themeCardBg" type="color" value="#DCE6EF" style="height:38px;padding:2px;" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="embedCode">Embed Code (iframe)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <select id="embedFilter" style="width:auto;min-width:220px;">
+            <option value="">Entire Organizational Chart</option>
+            <option value="?division=OSDS">OSDS Only</option>
+            <option value="?division=CID">CID Only</option>
+            <option value="?division=SGOD">SGOD Only</option>
+          </select>
+          <button id="copyEmbedBtn" class="btn btn-outline" type="button">Copy Embed Code</button>
+        </div>
+        <input id="embedCode" type="text" readonly style="font-family:monospace;font-size:0.82rem;background:#f8fafc;" />
+      </div>
+    </section>
   </main>
 
   <!-- Add/Edit Personnel Modal -->

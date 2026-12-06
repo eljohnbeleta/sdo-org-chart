@@ -23,12 +23,23 @@ window.loadOrgChartFromSupabase = async function () {
   if (!client) return null;
 
   try {
-    const [divRes, offRes, secRes, perRes] = await Promise.all([
+    const [divRes, offRes, secRes, perRes, themeRes] = await Promise.all([
       client.from("divisions").select("*").eq("is_published", true).order("display_order", { ascending: true }),
       client.from("offices").select("*").eq("is_published", true).order("display_order", { ascending: true }),
       client.from("sections").select("*").eq("is_published", true).order("display_order", { ascending: true }),
-      client.from("personnel").select("*").eq("is_published", true).order("display_order", { ascending: true })
+      client.from("personnel").select("*").eq("is_published", true).order("display_order", { ascending: true }),
+      client.from("themes").select("*").eq("is_active", true).limit(1)
     ]);
+
+    if (themeRes?.data?.length) {
+      const t = themeRes.data[0];
+      const root = document.documentElement.style;
+      if (t.primary_color) root.setProperty("--navy", t.primary_color);
+      if (t.secondary_color) root.setProperty("--orange", t.secondary_color);
+      if (t.bg_color) root.setProperty("--bg", t.bg_color);
+      if (t.card_bg_color) root.setProperty("--ice", t.card_bg_color);
+      if (t.font_family) document.body.style.fontFamily = t.font_family;
+    }
 
     if (divRes.error || offRes.error || secRes.error || perRes.error) {
       console.warn("Supabase query error, falling back to local org-data.js:", divRes.error || offRes.error || secRes.error || perRes.error);
