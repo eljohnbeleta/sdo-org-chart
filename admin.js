@@ -314,14 +314,6 @@
     const f = e.target.files[0];
     if (f) $("pPhotoUrl").value = f.name;
   });
-  $("themeLogoFile")?.addEventListener("change", (e) => {
-    const f = e.target.files[0];
-    if (f) $("themeLogoUrl").value = f.name;
-  });
-  $("themeBgFile")?.addEventListener("change", (e) => {
-    const f = e.target.files[0];
-    if (f) $("themeBgUrl").value = f.name;
-  });
 
   updateEmbedCode();
   checkSession();
