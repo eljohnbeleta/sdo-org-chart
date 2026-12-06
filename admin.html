@@ -179,14 +179,14 @@
           <input id="themeCardBg" type="color" value="#DCE6EF" style="height:38px;padding:2px;" />
         </div>
         <div class="form-group">
-          <label for="themeLogoFile">SDO Logo (PNG, JPG, WebP)</label>
-          <input id="themeLogoFile" type="file" accept="image/png,image/jpeg,image/webp" />
-          <input id="themeLogoUrl" type="hidden" />
+          <label for="themeLogoUrl">SDO Logo Filename (in <code>upload/</code>)</label>
+          <input id="themeLogoUrl" type="text" placeholder="e.g. SDOSPCS_Logos.png" />
+          <input id="themeLogoFile" type="file" accept="image/png,image/jpeg,image/webp" style="margin-top:6px;" />
         </div>
         <div class="form-group">
-          <label for="themeBgFile">Chart Background Image</label>
-          <input id="themeBgFile" type="file" accept="image/png,image/jpeg,image/webp" />
-          <input id="themeBgUrl" type="hidden" />
+          <label for="themeBgUrl">Background Image Filename (in <code>upload/</code>)</label>
+          <input id="themeBgUrl" type="text" placeholder="e.g. bg.jpg" />
+          <input id="themeBgFile" type="file" accept="image/png,image/jpeg,image/webp" style="margin-top:6px;" />
         </div>
       </div>
       <div class="form-group">
@@ -262,9 +262,9 @@
           </div>
         </div>
         <div class="form-group">
-          <label for="pPhotoFile">Photo (JPG, PNG, WebP)</label>
-          <input id="pPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" />
-          <input id="pPhotoUrl" type="hidden" />
+          <label for="pPhotoUrl">Photo Filename (in <code>upload/</code>)</label>
+          <input id="pPhotoUrl" type="text" placeholder="e.g. 4253475.jpg" />
+          <input id="pPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" style="margin-top:6px;" />
         </div>
         <div id="formError" class="error-msg hidden"></div>
       </div>

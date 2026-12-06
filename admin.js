@@ -180,16 +180,7 @@
     saveBtn.textContent = "Saving...";
 
     try {
-      let photoUrl = $("pPhotoUrl").value || null;
-      const file = $("pPhotoFile").files[0];
-      if (file) {
-        const ext = file.name.split(".").pop();
-        const filePath = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-        const { error: upErr } = await client.storage.from("personnel-photos").upload(filePath, file, { upsert: true });
-        if (upErr) throw upErr;
-        const { data: pub } = client.storage.from("personnel-photos").getPublicUrl(filePath);
-        photoUrl = pub.publicUrl;
-      }
+      const photoUrl = $("pPhotoUrl").value.trim() || null;
 
       const payload = {
         full_name: $("pFullName").value.trim(),
@@ -280,27 +271,8 @@
       const presetKey = $("themePreset").value;
       const preset = THEME_PRESETS[presetKey] || THEME_PRESETS.default;
 
-      let logoUrl = $("themeLogoUrl").value || null;
-      const logoFile = $("themeLogoFile").files[0];
-      if (logoFile) {
-        const ext = logoFile.name.split(".").pop();
-        const path = `site-assets/logo-${Date.now()}.${ext}`;
-        const { error: upErr } = await client.storage.from("personnel-photos").upload(path, logoFile, { upsert: true });
-        if (upErr) throw upErr;
-        logoUrl = client.storage.from("personnel-photos").getPublicUrl(path).data.publicUrl;
-        $("themeLogoUrl").value = logoUrl;
-      }
-
-      let bgImageUrl = $("themeBgUrl").value || null;
-      const bgFile = $("themeBgFile").files[0];
-      if (bgFile) {
-        const ext = bgFile.name.split(".").pop();
-        const path = `site-assets/bg-${Date.now()}.${ext}`;
-        const { error: upErr } = await client.storage.from("personnel-photos").upload(path, bgFile, { upsert: true });
-        if (upErr) throw upErr;
-        bgImageUrl = client.storage.from("personnel-photos").getPublicUrl(path).data.publicUrl;
-        $("themeBgUrl").value = bgImageUrl;
-      }
+      const logoUrl = $("themeLogoUrl").value.trim() || null;
+      const bgImageUrl = $("themeBgUrl").value.trim() || null;
 
       const { error } = await client.from("themes").upsert({
         id: "default",
@@ -332,6 +304,19 @@
     } catch {
       $("embedCode").select();
     }
+  });
+
+  $("pPhotoFile")?.addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (f) $("pPhotoUrl").value = f.name;
+  });
+  $("themeLogoFile")?.addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (f) $("themeLogoUrl").value = f.name;
+  });
+  $("themeBgFile")?.addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (f) $("themeBgUrl").value = f.name;
   });
 
   updateEmbedCode();
