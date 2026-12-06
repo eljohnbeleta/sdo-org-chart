@@ -9,6 +9,7 @@
     division: $("divisionFilter"), office: $("officeFilter"), search: $("searchInput"),
     root: $("chartRoot"), canvas: $("chartCanvas"), viewport: $("chartViewport"),
     title: $("viewTitle"), summary: $("resultSummary"), quick: $("quickFilters"),
+    sections: $("sectionFilters"), units: $("unitFilters"),
     dialog: $("personDialog"), details: $("personDetails"), toast: $("toast")
   };
   let zoom = 1;
@@ -83,6 +84,37 @@
       b.addEventListener("click", () => { els.division.value = d.id; officeOptions(); els.office.value=""; applyFilters(); });
       els.quick.append(b);
     });
+
+    const div = els.division.value;
+    const filteredOffices = allOffices.filter(o => !div || o.divisionId === div);
+
+    if (els.sections) {
+      els.sections.innerHTML = "";
+      filteredOffices.flatMap(o => o.sections || []).forEach(s => {
+        const b = document.createElement("button");
+        b.className = "chip" + (els.office.value === s.id ? " active" : "");
+        b.textContent = s.name;
+        b.addEventListener("click", () => {
+          els.office.value = els.office.value === s.id ? "" : s.id;
+          applyFilters();
+        });
+        els.sections.append(b);
+      });
+    }
+
+    if (els.units) {
+      els.units.innerHTML = "";
+      filteredOffices.forEach(o => {
+        const b = document.createElement("button");
+        b.className = "chip" + (els.office.value === o.id ? " active" : "");
+        b.textContent = o.name;
+        b.addEventListener("click", () => {
+          els.office.value = els.office.value === o.id ? "" : o.id;
+          applyFilters();
+        });
+        els.units.append(b);
+      });
+    }
   }
   function visiblePeople(filters) {
     const q = filters.search.trim().toLowerCase();
