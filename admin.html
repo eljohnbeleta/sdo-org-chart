@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard — SDO San Pedro City Organizational Chart</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --navy: #123D70;
+      --orange: #E87519;
+      --ice: #DCE6EF;
+      --bg: #F4F7FA;
+      --border: #D5E0EB;
+    }
+    body { background: var(--bg); color: #1a2533; margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .admin-header {
+      background: var(--navy); color: #fff; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      border-bottom: 4px solid var(--orange);
+    }
+    .admin-header h1 { margin: 0; font-size: 1.15rem; }
+    .admin-header .sub { font-size: 0.82rem; opacity: 0.85; }
+    .admin-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      border: 1px solid transparent; border-radius: 6px; padding: 8px 14px;
+      font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-primary:hover { filter: brightness(0.95); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border); }
+    .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.35); }
+    .btn-danger { background: #c62828; color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    .container { max-width: 1240px; margin: 24px auto; padding: 0 20px; }
+    .login-card {
+      max-width: 400px; margin: 64px auto; background: #fff; padding: 28px;
+      border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(18,61,112,0.08);
+    }
+    .login-card h2 { margin-top: 0; color: var(--navy); }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .form-group input, .form-group select {
+      width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.9rem; background: #fff;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 16px;
+      border-left: 4px solid var(--orange);
+    }
+    .stat-card .num { font-size: 1.75rem; font-weight: 700; color: var(--navy); }
+    .stat-card .lbl { font-size: 0.82rem; color: #64748b; }
+
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-bottom: 20px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .toolbar-filters { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; }
+    .toolbar-filters input, .toolbar-filters select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.875rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: var(--ice); color: var(--navy); font-weight: 700; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
+    .avatar-sm { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--ice); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--navy); font-size: 0.75rem; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-pub { background: #dcfce7; color: #166534; }
+    .badge-draft { background: #fee2e2; color: #991b1b; }
+
+    dialog.modal { border: none; border-radius: 10px; padding: 0; max-width: 560px; width: 92%; box-shadow: 0 18px 40px rgba(0,0,0,0.2); }
+    dialog.modal::backdrop { background: rgba(15, 23, 42, 0.55); }
+    .modal-head { background: var(--navy); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-head h3 { margin: 0; font-size: 1rem; }
+    .modal-body { padding: 18px; max-height: 75vh; overflow-y: auto; }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-foot { padding: 12px 18px; background: #f8fafc; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+    .hidden { display: none !important; }
+    .error-msg { color: #c62828; font-size: 0.85rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header class="admin-header">
+    <div>
+      <h1>SDO San Pedro City — Admin Dashboard</h1>
+      <div class="sub">Manage personnel, divisions, offices, and photos</div>
+    </div>
+    <div class="admin-actions">
+      <a href="index.html" class="btn btn-outline-light">View Public Chart</a>
+      <button id="signOutBtn" class="btn btn-outline-light hidden" type="button">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Login View -->
+  <main id="loginView" class="container">
+    <div class="login-card">
+      <h2>Administrator Sign In</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" required autocomplete="email" placeholder="admin@deped.gov.ph" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" />
+        </div>
+        <button class="btn btn-navy" type="submit" style="width:100%; justify-content:center;">Sign In</button>
+        <div id="loginError" class="error-msg hidden"></div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Dashboard View -->
+  <main id="dashboardView" class="container hidden">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="num" id="statPersonnel">0</div><div class="lbl">Total Personnel</div></div>
+      <div class="stat-card"><div class="num" id="statDivisions">0</div><div class="lbl">Divisions</div></div>
+      <div class="stat-card"><div class="num" id="statOffices">0</div><div class="lbl">Offices / Units</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="toolbar-filters">
+          <input id="adminSearch" type="search" placeholder="Search name, position, or employee no..." style="min-width:240px;" />
+          <select id="adminDivFilter"><option value="">All Divisions</option></select>
+          <select id="adminOfficeFilter"><option value="">All Offices</option></select>
+        </div>
+        <button id="addPersonBtn" class="btn btn-primary" type="button">+ Add Personnel</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Name</th>
+              <th>Position</th>
+              <th>Division / Office</th>
+              <th>Reports To</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="personnelTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add/Edit Personnel Modal -->
+  <dialog id="personModal" class="modal">
+    <form id="personForm">
+      <div class="modal-head">
+        <h3 id="modalTitle">Add Personnel</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-sm btn-outline-light">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="pId" />
+        <div class="modal-grid">
+          <div class="form-group">
+            <label for="pFullName">Full Name *</label>
+            <input id="pFullName" type="text" required />
+          </div>
+          <div class="form-group">
+            <label for="pEmployeeNo">Employee No.</label>
+            <input id="pEmployeeNo" type="text" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pPosition">Position / Designation *</label>
+          <input id="pPosition" type="text" required />
+        </div>
+        <div class="modal-grid">
+          <div class="form-group">
+            <label for="pDivision">Division *</label>
+            <select id="pDivision" required></select>
+          </div>
+          <div class="form-group">
+            <label for="pOffice">Office / Unit *</label>
+            <select id="pOffice" required></select>
+          </div>
+        </div>
+        <div class="modal-grid">
+          <div class="form-group">
+            <label for="pSection">Section</label>
+            <select id="pSection"><option value="">None</option></select>
+          </div>
+          <div class="form-group">
+            <label for="pReportsTo">Reports To</label>
+            <select id="pReportsTo"><option value="">None (Top-level)</option></select>
+          </div>
+        </div>
+        <div class="modal-grid">
+          <div class="form-group">
+            <label for="pOrder">Display Order</label>
+            <input id="pOrder" type="number" value="1" min="0" />
+          </div>
+          <div class="form-group">
+            <label for="pPublished">Status</label>
+            <select id="pPublished">
+              <option value="true">Published (Active)</option>
+              <option value="false">Draft (Hidden)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pPhotoFile">Photo (JPG, PNG, WebP)</label>
+          <input id="pPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" />
+          <input id="pPhotoUrl" type="hidden" />
+        </div>
+        <div id="formError" class="error-msg hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="cancelModalBtn" class="btn btn-outline">Cancel</button>
+        <button type="submit" id="savePersonBtn" class="btn btn-primary">Save Personnel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase/config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
