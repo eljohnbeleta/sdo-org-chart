@@ -8,6 +8,8 @@ create table if not exists public.themes (
   secondary_color text not null default '#E87519',
   bg_color text not null default '#FFFFFF',
   card_bg_color text not null default '#DCE6EF',
+  logo_url text,
+  bg_image_url text,
   font_family text not null default 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
   is_active boolean not null default true,
   updated_at timestamptz not null default now()

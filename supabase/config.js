@@ -39,6 +39,15 @@ window.loadOrgChartFromSupabase = async function () {
       if (t.bg_color) root.setProperty("--bg", t.bg_color);
       if (t.card_bg_color) root.setProperty("--ice", t.card_bg_color);
       if (t.font_family) document.body.style.fontFamily = t.font_family;
+      if (t.logo_url) {
+        document.querySelectorAll(".brand-logo, .site-logo, header img").forEach(img => { img.src = t.logo_url; });
+      }
+      if (t.bg_image_url) {
+        const vp = document.getElementById("chartViewport") || document.body;
+        vp.style.backgroundImage = `url("${t.bg_image_url}")`;
+        vp.style.backgroundSize = "cover";
+        vp.style.backgroundPosition = "center";
+      }
     }
 
     if (divRes.error || offRes.error || secRes.error || perRes.error) {

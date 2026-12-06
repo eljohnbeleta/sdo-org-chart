@@ -273,20 +273,55 @@
   });
 
   $("saveThemeBtn")?.addEventListener("click", async () => {
-    const presetKey = $("themePreset").value;
-    const preset = THEME_PRESETS[presetKey] || THEME_PRESETS.default;
-    const { error } = await client.from("themes").upsert({
-      id: "default",
-      preset_name: presetKey,
-      primary_color: $("themePrimary").value,
-      secondary_color: $("themeSecondary").value,
-      bg_color: preset.bg,
-      card_bg_color: $("themeCardBg").value,
-      is_active: true,
-      updated_at: new Date().toISOString()
-    });
-    if (error) return alert("Failed to save theme: " + error.message);
-    alert("Theme saved! Refresh the public chart to see the updated colors.");
+    const btn = $("saveThemeBtn");
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+    try {
+      const presetKey = $("themePreset").value;
+      const preset = THEME_PRESETS[presetKey] || THEME_PRESETS.default;
+
+      let logoUrl = $("themeLogoUrl").value || null;
+      const logoFile = $("themeLogoFile").files[0];
+      if (logoFile) {
+        const ext = logoFile.name.split(".").pop();
+        const path = `site-assets/logo-${Date.now()}.${ext}`;
+        const { error: upErr } = await client.storage.from("personnel-photos").upload(path, logoFile, { upsert: true });
+        if (upErr) throw upErr;
+        logoUrl = client.storage.from("personnel-photos").getPublicUrl(path).data.publicUrl;
+        $("themeLogoUrl").value = logoUrl;
+      }
+
+      let bgImageUrl = $("themeBgUrl").value || null;
+      const bgFile = $("themeBgFile").files[0];
+      if (bgFile) {
+        const ext = bgFile.name.split(".").pop();
+        const path = `site-assets/bg-${Date.now()}.${ext}`;
+        const { error: upErr } = await client.storage.from("personnel-photos").upload(path, bgFile, { upsert: true });
+        if (upErr) throw upErr;
+        bgImageUrl = client.storage.from("personnel-photos").getPublicUrl(path).data.publicUrl;
+        $("themeBgUrl").value = bgImageUrl;
+      }
+
+      const { error } = await client.from("themes").upsert({
+        id: "default",
+        preset_name: presetKey,
+        primary_color: $("themePrimary").value,
+        secondary_color: $("themeSecondary").value,
+        bg_color: preset.bg,
+        card_bg_color: $("themeCardBg").value,
+        logo_url: logoUrl,
+        bg_image_url: bgImageUrl,
+        is_active: true,
+        updated_at: new Date().toISOString()
+      });
+      if (error) throw error;
+      alert("Theme & assets saved! Refresh the public chart to see the updates.");
+    } catch (err) {
+      alert("Failed to save theme: " + (err.message || err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Save Theme";
+    }
   });
 
   $("embedFilter")?.addEventListener("change", updateEmbedCode);
