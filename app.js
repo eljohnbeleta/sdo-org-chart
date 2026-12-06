@@ -88,31 +88,35 @@
     const div = els.division.value;
     const filteredOffices = allOffices.filter(o => !div || o.divisionId === div);
 
-    if (els.sections) {
-      els.sections.innerHTML = "";
-      filteredOffices.flatMap(o => o.sections || []).forEach(s => {
-        const b = document.createElement("button");
-        b.className = "chip" + (els.office.value === s.id ? " active" : "");
-        b.textContent = s.name;
-        b.addEventListener("click", () => {
-          els.office.value = els.office.value === s.id ? "" : s.id;
-          applyFilters();
-        });
-        els.sections.append(b);
-      });
-    }
-
     if (els.units) {
       els.units.innerHTML = "";
       filteredOffices.forEach(o => {
         const b = document.createElement("button");
-        b.className = "chip" + (els.office.value === o.id ? " active" : "");
+        b.className = "chip" + (els.office.value === o.id || (o.sections || []).some(s => s.id === els.office.value) ? " active" : "");
         b.textContent = o.name;
         b.addEventListener("click", () => {
           els.office.value = els.office.value === o.id ? "" : o.id;
           applyFilters();
         });
         els.units.append(b);
+      });
+    }
+
+    if (els.sections) {
+      els.sections.innerHTML = "";
+      const selectedOffice = filteredOffices.find(o => o.id === els.office.value || (o.sections || []).some(s => s.id === els.office.value));
+      const sectionsToShow = selectedOffice
+        ? (selectedOffice.sections || [])
+        : filteredOffices.flatMap(o => o.sections || []);
+      sectionsToShow.forEach(s => {
+        const b = document.createElement("button");
+        b.className = "chip" + (els.office.value === s.id ? " active" : "");
+        b.textContent = s.name;
+        b.addEventListener("click", () => {
+          els.office.value = els.office.value === s.id ? (selectedOffice ? selectedOffice.id : "") : s.id;
+          applyFilters();
+        });
+        els.sections.append(b);
       });
     }
   }
